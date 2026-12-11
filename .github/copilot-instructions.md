@@ -1,0 +1,1 @@
+Keep names, dates, photos, audio paths, and romantic copy in `src/config/personalization.ts`. Keep the experience client-only and preserve mobile layouts, keyboard access, and reduced-motion support. Validate changes with `npm run build`. Local media belongs under `public/images/` or `public/music/` and should be referenced by root-relative paths.

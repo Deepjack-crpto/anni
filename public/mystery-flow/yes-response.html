@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff3f0" />
+    <title>Yay! You said yes</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        padding: 24px;
+        color: #703d50;
+        background:
+          radial-gradient(ellipse at 20% 20%, #ffe6d8 0, transparent 38%),
+          radial-gradient(ellipse at 80% 75%, #f7d8e6 0, transparent 40%),
+          linear-gradient(145deg, #fffaf0, #fff0f4);
+      }
+
+      .celebration {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 640px);
+        padding: clamp(42px, 9vw, 82px) 24px;
+        border: 1px solid rgb(255 255 255 / 88%);
+        border-radius: 32px;
+        background: rgb(255 255 255 / 70%);
+        box-shadow: 0 25px 90px rgb(125 72 92 / 15%), inset 0 1px 0 white;
+        text-align: center;
+        backdrop-filter: blur(12px);
+        animation: arrive 800ms cubic-bezier(.2,.8,.2,1) both;
+      }
+
+      .sparkle { margin: 0 0 20px; font-size: 40px; }
+
+      h1 {
+        margin: 0;
+        color: #984b68;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(36px, 9vw, 64px);
+        font-weight: 500;
+        line-height: 1.15;
+        text-wrap: balance;
+      }
+
+      .note {
+        margin: 22px 0 0;
+        color: #a47d82;
+        font-size: 15px;
+      }
+
+      .petals {
+        position: fixed;
+        z-index: 0;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .petal {
+        position: absolute;
+        top: -12vh;
+        left: var(--left);
+        color: var(--color);
+        font-size: var(--size);
+        opacity: 0;
+        animation: falling var(--duration) linear var(--delay) infinite;
+        will-change: transform, opacity;
+      }
+
+      @keyframes falling {
+        0% { opacity: 0; transform: translate3d(0, -5vh, 0) rotate(0deg); }
+        8% { opacity: .9; }
+        90% { opacity: .78; }
+        100% { opacity: 0; transform: translate3d(var(--drift), 115vh, 0) rotate(var(--spin)); }
+      }
+
+      @keyframes arrive {
+        from { opacity: 0; transform: translateY(15px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: .01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+        .petal { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="petals" id="petals" aria-hidden="true"></div>
+    <main class="celebration">
+      <p class="sparkle" aria-hidden="true">✨🌸✨</p>
+      <h1>Seri Seri daily chance thaa...</h1>
+      <p class="note">Okay, this calls for a little celebration 💗</p>
+    </main>
+    <script>
+      const petals = document.getElementById('petals');
+      const symbols = ['🌸', '🌷', '✿', '❀', '♥'];
+      const colors = ['#e78aa2', '#d9758d', '#edb76e', '#e9a1b7', '#cf7790'];
+      const count = Math.min(42, Math.max(20, Math.floor(window.innerWidth / 22)));
+
+      for (let index = 0; index < count; index += 1) {
+        const petal = document.createElement('span');
+        petal.className = 'petal';
+        petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        petal.style.setProperty('--left', `${Math.random() * 100}%`);
+        petal.style.setProperty('--size', `${14 + Math.random() * 17}px`);
+        petal.style.setProperty('--duration', `${7 + Math.random() * 8}s`);
+        petal.style.setProperty('--delay', `${-Math.random() * 14}s`);
+        petal.style.setProperty('--drift', `${-90 + Math.random() * 180}px`);
+        petal.style.setProperty('--spin', `${180 + Math.random() * 540}deg`);
+        petal.style.setProperty('--color', colors[Math.floor(Math.random() * colors.length)]);
+        petals.append(petal);
+      }
+    </script>
+  </body>
+</html>

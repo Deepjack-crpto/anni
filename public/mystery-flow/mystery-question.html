@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff5f2" />
+    <title>A little question for you</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        padding: 24px;
+        color: #693e49;
+        background:
+          radial-gradient(ellipse at 18% 18%, #ffe1dc 0, transparent 38%),
+          radial-gradient(ellipse at 84% 78%, #f8d9e8 0, transparent 40%),
+          linear-gradient(140deg, #fff8f1, #fff0f2 54%, #f9eff8);
+      }
+
+      .card {
+        position: relative;
+        width: min(100%, 560px);
+        padding: clamp(36px, 8vw, 66px) clamp(24px, 7vw, 58px);
+        border: 1px solid rgb(255 255 255 / 84%);
+        border-radius: 30px;
+        background: rgb(255 255 255 / 70%);
+        box-shadow: 0 24px 80px rgb(129 71 91 / 14%), inset 0 1px 0 white;
+        text-align: center;
+        backdrop-filter: blur(14px);
+        animation: arrive 700ms cubic-bezier(.2,.8,.2,1) both;
+      }
+
+      .heart {
+        display: inline-grid;
+        width: 58px;
+        height: 58px;
+        margin-bottom: 20px;
+        place-items: center;
+        border-radius: 50%;
+        color: #cc7181;
+        background: #ffe5e4;
+        font-size: 27px;
+        animation: pulse 2.2s ease-in-out infinite;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: #b47a84;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .24em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: #713e50;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(32px, 8vw, 49px);
+        font-weight: 500;
+        line-height: 1.18;
+        text-wrap: balance;
+      }
+
+      .hint {
+        margin: 16px 0 32px;
+        color: #a17b82;
+        font-size: 14px;
+      }
+
+      .choices {
+        display: flex;
+        min-height: 56px;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+
+      button {
+        min-width: min(116px, calc(100vw - 40px));
+        min-height: 50px;
+        border: 0;
+        border-radius: 999px;
+        padding: 13px 28px;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #9a5c78;
+        outline-offset: 4px;
+      }
+
+      .yes {
+        color: white;
+        background: linear-gradient(135deg, #d77f88, #bd6683);
+        box-shadow: 0 9px 22px rgb(183 94 119 / 26%);
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .yes:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px rgb(183 94 119 / 32%);
+      }
+
+      .no {
+        color: #8e5868;
+        background: #fff;
+        box-shadow: 0 5px 16px rgb(122 74 91 / 13%);
+      }
+
+      .no.is-gliding {
+        position: fixed;
+        z-index: 9999;
+        max-width: calc(100vw - 48px);
+        transition: left 0.85s ease-in-out, top 0.85s ease-in-out;
+      }
+
+      @keyframes arrive {
+        from { opacity: 0; transform: translateY(14px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        10%, 24% { transform: scale(1.09); }
+        17% { transform: scale(1.02); }
+      }
+
+      @media (max-width: 420px) {
+        body { padding: 16px; }
+        .card { padding-inline: 20px; }
+        .choices { gap: 10px; }
+        button { padding-inline: 22px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: .01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: .01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="heart" aria-hidden="true">♥</span>
+      <p class="eyebrow">One tiny question</p>
+      <h1>Nee en kuda happy aah irukkiya</h1>
+      <p class="hint">Choose honestly… if you can catch the answer 😉</p>
+      <div class="choices" aria-label="Your answer">
+        <button class="yes" type="button" onclick="window.location.href='./yes-response.html'">Yes</button>
+        <button class="no" id="no-button" type="button" aria-label="No (try to catch me)">No</button>
+      </div>
+    </main>
+    <script>
+      const noButton = document.getElementById('no-button');
+      const padding = 24;
+      let moveTimer = 0;
+
+      function getSafeBounds() {
+        const minX = padding;
+        const maxX = Math.max(padding, window.innerWidth - noButton.offsetWidth - padding);
+        const minY = padding;
+        const maxY = Math.max(padding, window.innerHeight - noButton.offsetHeight - padding);
+        return {
+          minX,
+          maxX,
+          minY,
+          maxY,
+        };
+      }
+
+      function glideNoButton() {
+        if (moveTimer) return;
+        moveTimer = window.setTimeout(() => { moveTimer = 0; }, 850);
+
+        if (!noButton.classList.contains('is-gliding')) {
+          const current = noButton.getBoundingClientRect();
+          noButton.classList.add('is-gliding');
+          document.body.appendChild(noButton);
+          noButton.style.left = `${current.left}px`;
+          noButton.style.top = `${current.top}px`;
+          void noButton.offsetWidth;
+        }
+
+        const { minX, maxX, minY, maxY } = getSafeBounds();
+        const nextX = minX + Math.random() * (maxX - minX);
+        const nextY = minY + Math.random() * (maxY - minY);
+        noButton.style.left = `${Math.round(nextX)}px`;
+        noButton.style.top = `${Math.round(nextY)}px`;
+      }
+
+      function keepNoButtonVisible() {
+        if (!noButton.classList.contains('is-gliding')) return;
+        const current = noButton.getBoundingClientRect();
+        const { minX, maxX, minY, maxY } = getSafeBounds();
+        noButton.style.transition = 'none';
+        noButton.style.left = `${Math.max(minX, Math.min(current.left, maxX))}px`;
+        noButton.style.top = `${Math.max(minY, Math.min(current.top, maxY))}px`;
+        void noButton.offsetWidth;
+        noButton.style.removeProperty('transition');
+      }
+
+      noButton.addEventListener('mouseenter', glideNoButton);
+      noButton.addEventListener('pointerenter', glideNoButton);
+      noButton.addEventListener('touchstart', glideNoButton, { passive: true });
+      noButton.addEventListener('pointerdown', glideNoButton);
+      noButton.addEventListener('click', () => {
+        window.location.href = './no-response.html';
+      });
+      window.addEventListener('resize', keepNoButtonVisible);
+      window.visualViewport?.addEventListener('resize', keepNoButtonVisible);
+    </script>
+  </body>
+</html>
